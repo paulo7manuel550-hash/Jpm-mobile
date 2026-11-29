@@ -983,7 +983,76 @@ function showPage(page) {
   }
 
 }
+/* ---------- EDITAR PERFIL ---------- */
 
+async function editProfile() {
+
+  if (!currentUser) {
+    alert("Precisas de iniciar sessão.");
+    return;
+  }
+
+  const newName = prompt(
+    "Digite o novo nome:",
+    currentUser.name
+  );
+
+  if (newName === null) return;
+
+  const name = newName.trim();
+
+  if (!name) {
+    alert("O nome não pode ficar vazio.");
+    return;
+  }
+
+  try {
+
+    const response = await fetch(
+      `${API_URL}/api/profile`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          userId: currentUser.id,
+          name: name
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      alert(data.message || "Não foi possível atualizar o perfil.");
+      return;
+    }
+
+    currentUser = data.user;
+
+    document.getElementById("profileName").textContent =
+      currentUser.name;
+
+    document.getElementById("userName").textContent =
+      currentUser.name;
+
+    document.getElementById("profileAvatar").textContent =
+      currentUser.name.charAt(0).toUpperCase();
+
+    alert("Perfil atualizado com sucesso!");
+
+  } catch (error) {
+
+    console.error("Erro ao editar perfil:", error);
+
+    alert("Erro de ligação ao servidor.");
+
+  }
+
+}
 function focusPublisher() {
 
   showPage("home");
